@@ -1,0 +1,293 @@
+/* NIPS — Nehru International Public School Case Study matching Figma */
+.nips-case {
+  min-height: 100vh;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: #f0eeea;
+  color: #000000;
+  font-family: var(--font-poppins), Poppins, sans-serif;
+}
+
+.nips-canvas {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  background: #930001;
+  transition: background-color 0.35s ease;
+}
+
+.nips-canvas--uiux,
+.nips-canvas--magazine {
+  background: #930001;
+}
+
+.nips-canvas--campaign {
+  background: #3d3e92;
+}
+
+.nips-header {
+  width: 100%;
+  max-width: none;
+  padding: clamp(20px, 2.2vw, 36px) clamp(20px, 5vw, 96px) clamp(32px, 3.2vw, 56px);
+  background: #f0eeea;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(12px, 1.2vw, 20px);
+}
+
+.nips-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #d6d3cf;
+}
+
+.nips-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #2b2b2b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nips-topbar-link:hover {
+  color: #930001;
+}
+
+.nips-topbar-link:focus-visible {
+  outline: 2px solid #930001;
+  outline-offset: 4px;
+}
+
+.nips-header-school {
+  width: 100%;
+  color: #000000;
+  font-size: clamp(28px, 4.1vw, 72px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.nips-header-role {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.5vw, 24px);
+  font-size: clamp(24px, 4.2vw, 74px);
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.nips-header-role span {
+  color: #000000;
+}
+
+.nips-header-role strong {
+  color: #f06023;
+  font-weight: 600;
+}
+
+.nips-header-services {
+  width: 100%;
+  color: #000000;
+  font-size: clamp(14px, 1.35vw, 22px);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.nips-header-summary {
+  width: 100%;
+  max-width: 1320px;
+  color: #111111;
+  font-size: clamp(13px, 1.2vw, 20px);
+  line-height: 1.48;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.nips-header-summary p {
+  margin: 0;
+}
+
+/* 3-tab bar with animated sliding glass pill matching PremIndustriesCase & HapitoPackagingCase */
+.nips-tabs {
+  position: relative;
+  height: 78px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #1c1b1d;
+  border-top: 2px solid #b96e70;
+  z-index: 2;
+}
+
+.nips-tab-pill {
+  position: absolute;
+  top: 12px;
+  width: calc(33.3333% - 14px);
+  height: 54px;
+  border-radius: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: #930001;
+  backdrop-filter: blur(7px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition:
+    left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+  pointer-events: none;
+}
+
+.nips-tabs button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-poppins), Poppins, sans-serif;
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.nips-tabs button:focus-visible {
+  outline: 2px solid #ffb36b;
+  outline-offset: -5px;
+}
+
+.nips-panel {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: center;
+  color: #ffffff;
+  padding: clamp(44px, 4.5vw, 80px) clamp(14px, 3vw, 48px) clamp(64px, 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nips-panel--uiux,
+.nips-panel--magazine {
+  background: #930001;
+}
+
+.nips-panel--campaign {
+  background: #3d3e92;
+}
+
+.nips-panel-intro {
+  width: min(100%, 1180px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.nips-panel h1 {
+  margin: 0;
+  color: #f1efea;
+  font-size: clamp(24px, 3vw, 52px);
+  line-height: 1.18;
+  font-weight: 600;
+}
+
+.nips-description {
+  margin: 0;
+  max-width: 1120px;
+  font-size: clamp(13px, 1.3vw, 22px);
+  line-height: 1.5;
+  font-weight: 400;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.nips-sheets {
+  width: min(100%, 1240px);
+  margin: clamp(32px, 3.8vw, 56px) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+  background: #ffffff;
+}
+
+.nips-sheets img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .nips-header {
+    padding: 16px 16px 26px;
+    gap: 10px;
+  }
+
+  .nips-header-school {
+    font-size: clamp(22px, 6.4vw, 40px);
+  }
+
+  .nips-header-role {
+    font-size: clamp(20px, 5.8vw, 36px);
+    gap: 8px;
+  }
+
+  .nips-header-services {
+    font-size: clamp(12px, 3.1vw, 16px);
+  }
+
+  .nips-header-summary {
+    font-size: clamp(11px, 2.7vw, 14px);
+  }
+
+  .nips-tabs {
+    height: 68px;
+  }
+
+  .nips-tab-pill {
+    top: 10px;
+    height: 48px;
+  }
+
+  .nips-tabs button {
+    padding: 0 4px;
+    font-size: clamp(11px, 3vw, 15px);
+    line-height: 1.15;
+  }
+
+  .nips-panel {
+    padding: 36px 12px 56px;
+  }
+
+  .nips-sheets {
+    border-radius: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nips-canvas,
+  .nips-tab-pill,
+  .nips-topbar-link {
+    transition: none;
+  }
+}

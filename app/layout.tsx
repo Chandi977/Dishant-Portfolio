@@ -4,6 +4,7 @@ import './globals.css';
 import './editorial-motion.css';
 import 'lenis/dist/lenis.css';
 import SmoothScrollController from '@/components/motion/SmoothScrollController';
+import Preloader from '@/components/Preloader';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -72,6 +73,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} antialiased`}
       >
+        <Preloader />
         <SmoothScrollController />
         {children}
       </body>

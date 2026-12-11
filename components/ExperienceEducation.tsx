@@ -118,10 +118,28 @@ const ribbonPaths = {
     'M579 400 C606 450 443 421 382 473 C358 493 380.94 507.72 417.29 518.8 C453.64 529.88 530 540 600 545',
 } as const;
 
+const clamp = (value: number, min: number, max: number) =>
+  value < min ? min : value > max ? max : value;
+
+const smoothstep = (edgeStart: number, edgeEnd: number, value: number) => {
+  const progress = clamp((value - edgeStart) / (edgeEnd - edgeStart || 1e-6), 0, 1);
+  return progress * progress * (3 - 2 * progress);
+};
+
 export default function ExperienceEducation() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageContentRef = useRef<HTMLDivElement>(null);
   const journeyRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const titleExpRef = useRef<HTMLElement>(null);
+  const openerLayerRef = useRef<HTMLDivElement>(null);
+  const openerBgRef = useRef<HTMLDivElement>(null);
+  const openerCardRef = useRef<HTMLDivElement>(null);
+  const openerScrimRef = useRef<HTMLDivElement>(null);
+  const openerPortraitClipRef = useRef<HTMLDivElement>(null);
+  const openerPortraitRef = useRef<HTMLDivElement>(null);
+  const openerTitleRef = useRef<HTMLParagraphElement>(null);
+  const openerHintRef = useRef<HTMLParagraphElement>(null);
   const ribbonBehindRef = useRef<SVGSVGElement>(null);
   const ribbonFrontRef = useRef<SVGSVGElement>(null);
   const ribbonDotRef = useRef<SVGSVGElement>(null);
@@ -154,13 +172,166 @@ export default function ExperienceEducation() {
         const ribbonDot = dotSvg.querySelector<SVGCircleElement>('circle');
         const myTitle = journey.querySelector<HTMLElement>(`.${styles.journeyTitle} span`);
         const journeyTitle = journey.querySelector<HTMLElement>(`.${styles.journeyTitle} strong`);
+        const headerBlock = section.querySelector<HTMLElement>(`.${styles.header}`);
+        const sideNote = journey.querySelector<HTMLElement>(`.${styles.sideNote}`);
+        const storyBlock = journey.querySelector<HTMLElement>(`.${styles.story}`);
+        const mantraBlock = journey.querySelector<HTMLElement>(`.${styles.mantra}`);
+        const paperNote = journey.querySelector<HTMLElement>(`.${styles.paperNote}`);
         const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-experience-row]'));
         const educationBlock = section.querySelector<HTMLElement>('[data-experience-education]');
         const metricsBlock = section.querySelector<HTMLElement>('[data-experience-metrics]');
         const stickyStage =
           section.querySelector<HTMLElement>(`.${styles.stickyStage}`) ?? stageContent;
+        const targetPortrait = portraitRef.current;
+        const targetTitleExp = titleExpRef.current;
+        const openerLayer = openerLayerRef.current;
+        const openerBg = openerBgRef.current;
+        const openerCard = openerCardRef.current;
+        const openerScrim = openerScrimRef.current;
+        const openerPortraitClip = openerPortraitClipRef.current;
+        const openerPortrait = openerPortraitRef.current;
+        const openerTitle = openerTitleRef.current;
+        const openerHint = openerHintRef.current;
 
         if (!behindGuide || !frontGuide || !ribbonDot || !myTitle || !journeyTitle) return;
+
+        const hasOpener = Boolean(
+          desktop &&
+            targetPortrait &&
+            openerLayer &&
+            openerBg &&
+            openerCard &&
+            openerScrim &&
+            openerPortraitClip &&
+            openerPortrait &&
+            openerTitle &&
+            openerHint
+        );
+
+        let startX = 0;
+        let startY = 0;
+        let startScale = 0.72;
+        let liftPx = 36;
+        let titleEndX = 0;
+        let titleEndY = 0;
+        let titleEndScale = 0.14;
+
+        const measureOpenerTargets = () => {
+          if (!hasOpener || !targetPortrait || !openerPortrait || !openerTitle) return;
+          const stageRect = stickyStage.getBoundingClientRect();
+          const targetRect = targetPortrait.getBoundingClientRect();
+          const targetLeft = targetRect.left - stageRect.left;
+          const targetTop = targetRect.top - stageRect.top;
+          const targetW = targetRect.width;
+          const targetH = targetRect.height;
+
+          openerPortrait.style.left = `${targetLeft}px`;
+          openerPortrait.style.top = `${targetTop}px`;
+          openerPortrait.style.width = `${targetW}px`;
+          openerPortrait.style.height = `${targetH}px`;
+
+          startScale = clamp((stageRect.height * 0.56) / Math.max(targetH, 1), 0.48, 0.92);
+          const targetCenterX = targetLeft + targetW / 2;
+          const targetBottomY = targetTop + targetH;
+          const startCenterX = stageRect.width * 0.535;
+          const startBottomY = stageRect.height * 0.79;
+
+          startX = startCenterX - targetCenterX;
+          startY = startBottomY - targetBottomY;
+          liftPx = Math.min(54, stageRect.height * 0.06);
+
+          if (targetTitleExp) {
+            const prevTransform = openerTitle.style.transform;
+            openerTitle.style.transform = 'none';
+            const openerTitleRect = openerTitle.getBoundingClientRect();
+            openerTitle.style.transform = prevTransform;
+
+            const expRect = targetTitleExp.getBoundingClientRect();
+            const expCenterX = expRect.left - stageRect.left + expRect.width / 2;
+            const expCenterY = expRect.top - stageRect.top + expRect.height / 2;
+            const openerCenterX = openerTitleRect.left - stageRect.left + openerTitleRect.width / 2;
+            const openerCenterY = openerTitleRect.top - stageRect.top + openerTitleRect.height / 2;
+
+            titleEndX = expCenterX - openerCenterX;
+            titleEndY = expCenterY - openerCenterY;
+            titleEndScale = clamp(expRect.width / Math.max(openerTitleRect.width, 1), 0.08, 0.45);
+          }
+        };
+
+        const introState = { progress: hasOpener ? 0 : 1 };
+        const renderIntro = () => {
+          if (
+            !hasOpener ||
+            !targetPortrait ||
+            !openerLayer ||
+            !openerBg ||
+            !openerCard ||
+            !openerScrim ||
+            !openerPortraitClip ||
+            !openerPortrait ||
+            !openerTitle ||
+            !openerHint
+          ) {
+            return;
+          }
+          const p = clamp(introState.progress, 0, 1);
+          const cardExpand = smoothstep(0.04, 0.48, p);
+          const width = 42 + 58 * cardExpand;
+          const height = 58 + 42 * cardExpand;
+          const insetX = (100 - width) / 2;
+          const insetY = (100 - height) / 2;
+          const radius = 24 * (1 - cardExpand);
+          const clip = `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${radius}px)`;
+
+          const hintOut = smoothstep(0, 0.14, p);
+          const liftUp = smoothstep(0, 0.36, p);
+          const glide = smoothstep(0.3, 0.9, p);
+          const darkOut = smoothstep(0.26, 0.72, p);
+          const stageIn = smoothstep(0.22, 0.66, p);
+          const handedOff = p >= 0.94;
+
+          openerCard.style.clipPath = clip;
+          openerCard.style.opacity = `${1 - darkOut}`;
+          openerBg.style.opacity = `${1 - darkOut}`;
+          openerScrim.style.opacity = `${(1 - darkOut) * (0.28 + 0.22 * cardExpand)}`;
+
+          // EXPERIENCE word lifts slightly up, then glides up-left & scales into #career-title
+          const curTitleX = titleEndX * glide;
+          const curTitleY = titleEndY * glide - liftPx * 0.7 * liftUp * (1 - glide);
+          const curTitleScale = 1 + (titleEndScale - 1) * glide;
+          const r = Math.round(241 + (37 - 241) * darkOut);
+          const g = Math.round(239 + (37 - 239) * darkOut);
+          const b = Math.round(234 + (33 - 234) * darkOut);
+          const shadowAlpha = (1 - darkOut) * 0.45;
+          const titleFadeTail = smoothstep(0.84, 0.94, p);
+
+          openerTitle.style.opacity = `${1 - titleFadeTail}`;
+          openerTitle.style.visibility = handedOff ? 'hidden' : 'visible';
+          openerTitle.style.color = `rgb(${r} ${g} ${b})`;
+          openerTitle.style.textShadow = `0 2px 24px rgb(0 0 0 / ${shadowAlpha.toFixed(3)})`;
+          openerTitle.style.transform = `translate3d(${curTitleX}px, ${curTitleY}px, 0) scale(${curTitleScale})`;
+
+          openerHint.style.opacity = `${1 - hintOut}`;
+          openerHint.style.visibility = hintOut >= 0.999 ? 'hidden' : 'visible';
+          openerHint.style.transform = `translate3d(0, ${8 * hintOut}px, 0)`;
+
+          // Portrait slides slightly UP first, then glides smoothly RIGHT into the exact .portrait rect
+          const curX = startX * (1 - glide);
+          const curY = startY * (1 - glide) - liftPx * liftUp * (1 - glide);
+          const curScale = startScale + (1 - startScale) * glide;
+
+          openerPortraitClip.style.clipPath = clip;
+          openerPortrait.style.transform = `translate3d(${curX}px, ${curY}px, 0) scale(${curScale})`;
+          openerPortrait.style.filter = `grayscale(${glide})`;
+
+          stageContent.style.opacity = `${stageIn}`;
+          targetPortrait.style.opacity = handedOff ? '1' : '0';
+          openerLayer.style.opacity = handedOff ? '0' : '1';
+          openerLayer.style.visibility = handedOff ? 'hidden' : 'visible';
+        };
+
+        measureOpenerTargets();
+        renderIntro();
 
         const prepare = (paths: SVGPathElement[]) =>
           paths.map((path) => {
@@ -197,7 +368,7 @@ export default function ExperienceEducation() {
           const activeGuide = isFront ? frontGuide : behindGuide;
           const activeDistance = isFront ? distance - behindLength : distance;
           const point = activeGuide.getPointAtLength(activeDistance);
-          gsap.set(ribbonDot, { attr: { cx: point.x, cy: point.y }, autoAlpha: 1 });
+          gsap.set(ribbonDot, { attr: { cx: point.x, cy: point.y }, autoAlpha: distance > 1 ? 1 : 0 });
           gsap.set(dotSvg, { zIndex: isFront ? 4 : 1 });
         };
 
@@ -210,17 +381,22 @@ export default function ExperienceEducation() {
           if (metricsBlock) gsap.set(metricsBlock, { autoAlpha: 0, y: 16 });
         }
 
+        const phaseOffset = hasOpener ? 1.15 : 0;
         const drawDuration = desktop ? 1.5 : 0.85;
         const timeline = gsap.timeline({
           scrollTrigger: desktop
             ? {
                 trigger: stickyStage,
                 start: 'top top',
-                end: '+=160%',
-                scrub: 0.8,
+                end: '+=270%',
+                scrub: 0.75,
                 pin: stickyStage,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
+                onRefresh: () => {
+                  measureOpenerTargets();
+                  renderIntro();
+                },
               }
             : {
                 trigger: journey,
@@ -230,6 +406,19 @@ export default function ExperienceEducation() {
                 invalidateOnRefresh: true,
               },
         });
+
+        if (hasOpener) {
+          timeline.to(
+            introState,
+            {
+              progress: 1,
+              duration: 1.15,
+              ease: 'none',
+              onUpdate: renderIntro,
+            },
+            0
+          );
+        }
 
         timeline
           .to(
@@ -241,7 +430,7 @@ export default function ExperienceEducation() {
               duration: desktop ? 0.32 : 0.5,
               ease: 'power2.out',
             },
-            0.02
+            phaseOffset + 0.02
           )
           .to(
             journeyTitle,
@@ -252,7 +441,7 @@ export default function ExperienceEducation() {
               duration: desktop ? 0.42 : 0.65,
               ease: 'power2.out',
             },
-            desktop ? 0.08 : 0.16
+            phaseOffset + (desktop ? 0.08 : 0.16)
           )
           .to(
             drawState,
@@ -262,10 +451,81 @@ export default function ExperienceEducation() {
               ease: 'power1.inOut',
               onUpdate: renderRibbon,
             },
-            0
+            phaseOffset
           );
 
+        if (sideNote) {
+          timeline.fromTo(
+            sideNote,
+            { autoAlpha: 0, y: -16, clipPath: 'inset(0 0 100% 0)' },
+            {
+              autoAlpha: 1,
+              y: 0,
+              clipPath: 'inset(0 0 0% 0)',
+              duration: desktop ? 0.36 : 0.4,
+              ease: 'power2.out',
+            },
+            phaseOffset + (desktop ? 0.16 : 0.14)
+          );
+        }
+
+        if (storyBlock) {
+          timeline.fromTo(
+            storyBlock,
+            { autoAlpha: 0, x: -24, y: 12, clipPath: 'inset(0 100% 0 0)' },
+            {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              clipPath: 'inset(0 0% 0 0)',
+              duration: desktop ? 0.42 : 0.45,
+              ease: 'power3.out',
+            },
+            phaseOffset + (desktop ? 0.44 : 0.32)
+          );
+        }
+
+        if (mantraBlock) {
+          timeline.fromTo(
+            mantraBlock,
+            { autoAlpha: 0, y: 24, scale: 0.92, rotate: -18 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              rotate: -13,
+              duration: desktop ? 0.42 : 0.45,
+              ease: 'power3.out',
+            },
+            phaseOffset + (desktop ? 0.78 : 0.52)
+          );
+        }
+
+        if (paperNote) {
+          timeline.fromTo(
+            paperNote,
+            { autoAlpha: 0, y: 22, scale: 0.9, rotate: -16 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              rotate: -10,
+              duration: desktop ? 0.4 : 0.45,
+              ease: 'power3.out',
+            },
+            phaseOffset + (desktop ? 1.08 : 0.68)
+          );
+        }
+
         if (desktop) {
+          if (headerBlock) {
+            timeline.fromTo(
+              headerBlock,
+              { autoAlpha: 0, y: -12 },
+              { autoAlpha: 1, y: 0, duration: 0.32, ease: 'power2.out' },
+              phaseOffset
+            );
+          }
           rows.forEach((row, index) => {
             timeline.to(
               row,
@@ -276,27 +536,27 @@ export default function ExperienceEducation() {
                 duration: 0.32,
                 ease: 'power2.out',
               },
-              0.04 + index * 0.11
+              phaseOffset + 0.04 + index * 0.11
             );
           });
           if (educationBlock) {
             timeline.to(
               educationBlock,
               { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' },
-              0.62
+              phaseOffset + 0.62
             );
           }
           if (metricsBlock) {
             timeline.to(
               metricsBlock,
               { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' },
-              0.82
+              phaseOffset + 0.82
             );
           }
         }
 
         // Scroll drives the animation. Desktop pins the section so the stage stays
-        // in view while the timeline plays.
+        // in view while the opener handoff and ribbon timeline play.
         return () => {
           timeline.scrollTrigger?.kill();
           timeline.kill();
@@ -309,9 +569,31 @@ export default function ExperienceEducation() {
           gsap.set([myTitle, journeyTitle], {
             clearProps: 'opacity,visibility,transform,clipPath',
           });
-          gsap.set([...rows, educationBlock, metricsBlock, stageContent].filter(Boolean), {
-            clearProps: 'opacity,visibility,transform,clipPath',
-          });
+          gsap.set(
+            [
+              ...rows,
+              headerBlock,
+              sideNote,
+              storyBlock,
+              mantraBlock,
+              paperNote,
+              educationBlock,
+              metricsBlock,
+              stageContent,
+              targetPortrait,
+              openerLayer,
+              openerBg,
+              openerCard,
+              openerScrim,
+              openerPortraitClip,
+              openerPortrait,
+              openerTitle,
+              openerHint,
+            ].filter(Boolean),
+            {
+              clearProps: 'all',
+            }
+          );
         };
       }
     );
@@ -327,12 +609,38 @@ export default function ExperienceEducation() {
       aria-labelledby="career-title"
     >
       <div className={styles.stickyStage}>
+        <div ref={openerLayerRef} className={styles.openerLayer} aria-hidden="true">
+          <div ref={openerBgRef} className={styles.openerBg} />
+          <div ref={openerCardRef} className={styles.openerCard}>
+            <div className={styles.openerCardFill} />
+            <div ref={openerScrimRef} className={styles.openerScrim} />
+          </div>
+          <div ref={openerPortraitClipRef} className={styles.openerPortraitClip}>
+            <div ref={openerPortraitRef} className={styles.openerPortrait}>
+              <Image
+                src="/KutteKiPhoto/4.png"
+                alt=""
+                fill
+                sizes="(max-width: 900px) 65vw, 40vw"
+              />
+            </div>
+          </div>
+          <p ref={openerTitleRef} className={styles.openerTitle}>
+            EXPERIENCE
+          </p>
+          <p ref={openerHintRef} className={styles.openerHint}>
+            SCROLL TO EXPAND
+          </p>
+        </div>
         <div ref={stageContentRef} className={styles.stageContent}>
           <header className={styles.header}>
-            <h2 id="career-title" data-motion="drop">
-              EXPERIENCE &amp; EDUCATION <span aria-hidden="true" />
+            <h2 id="career-title">
+              <em ref={titleExpRef} className={styles.titleWord}>
+                EXPERIENCE
+              </em>{' '}
+              &amp; EDUCATION <span aria-hidden="true" />
             </h2>
-            <p aria-hidden="true" data-motion="fade" data-motion-delay="0.16">
+            <p aria-hidden="true">
               IDEAS&nbsp; PEOPLE&nbsp; BRANDS&nbsp; A BRIGHTER TOMORROW
             </p>
           </header>
@@ -418,12 +726,7 @@ export default function ExperienceEducation() {
                 <span>MY</span>
                 <strong>JOURNEY</strong>
               </h3>
-              <p
-                className={styles.sideNote}
-                aria-hidden="true"
-                data-motion="drop"
-                data-motion-delay="0.26"
-              >
+              <p className={styles.sideNote} aria-hidden="true">
                 EXPERIENCE
                 <br />
                 GROWTH
@@ -431,12 +734,12 @@ export default function ExperienceEducation() {
                 CREATIVITY
                 <i />
               </p>
-              <p className={styles.story} data-motion="left" data-motion-delay="0.3">
+              <p className={styles.story}>
                 From graphic design to creative direction, my journey has been built through visual
                 storytelling, product communication, social media campaigns, and cross-industry
                 problem solving.
               </p>
-              <div className={styles.portrait} data-motion="rise" data-motion-delay="0.18">
+              <div ref={portraitRef} className={styles.portrait}>
                 <Image
                   src="/KutteKiPhoto/4.png"
                   alt="Dishant Mishra"
@@ -444,14 +747,14 @@ export default function ExperienceEducation() {
                   sizes="(max-width: 900px) 65vw, 40vw"
                 />
               </div>
-              <p className={styles.mantra} data-motion="fade" data-motion-delay="0.4">
+              <p className={styles.mantra}>
                 Turning
                 <br />
                 Ideas into
                 <br />
                 <span>Impact!</span>
               </p>
-              <p className={styles.paperNote} data-motion="fade" data-motion-delay="0.48">
+              <p className={styles.paperNote}>
                 Learning
                 <br />
                 Never

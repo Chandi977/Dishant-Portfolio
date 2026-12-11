@@ -15,6 +15,9 @@
 .stageContent {
   position: relative;
 }
+.openerLayer {
+  display: none;
+}
 .header {
   display: flex;
   align-items: center;
@@ -30,6 +33,9 @@
   font-size: clamp(9px, 0.72vw, 13px);
   font-weight: 650;
   letter-spacing: 0.28em;
+}
+.titleWord {
+  font-style: normal;
 }
 .header h2 span {
   width: 7.5vw;
@@ -429,7 +435,7 @@
     position: relative;
     min-height: var(--viewport-stage);
     overflow: visible;
-    padding: 0 3.3vw;
+    padding: 0;
     border-bottom: 0;
   }
   .stickyStage {
@@ -446,7 +452,7 @@
     height: 100%;
     min-height: 0;
     flex-direction: column;
-    padding: calc(var(--nav-h) + clamp(8px, 1vh, 14px)) 0 clamp(8px, 1.2vh, 18px);
+    padding: calc(var(--nav-h) + clamp(8px, 1vh, 14px)) 3.3vw clamp(8px, 1.2vh, 18px);
     box-sizing: border-box;
     will-change: transform;
   }
@@ -456,6 +462,91 @@
   }
   .layout {
     flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .openerLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .openerBg {
+    position: absolute;
+    inset: 0;
+    background: #100e14;
+    will-change: opacity;
+  }
+  .openerCard {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(21% 29% 21% 29% round 24px);
+    will-change: clip-path, opacity;
+  }
+  .openerCardFill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #302e2a 0%, #171815 48%, #0d0e0c 100%), #111111;
+  }
+  .openerScrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 68%), rgb(0 0 0 / 8%) 48%, rgb(0 0 0 / 30%));
+  }
+  .openerPortraitClip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(21% 29% 21% 29% round 24px);
+    will-change: clip-path;
+  }
+  .openerPortrait {
+    position: absolute;
+    transform-origin: center bottom;
+    will-change: transform, filter;
+  }
+  .openerPortrait img {
+    object-fit: cover;
+    object-position: right top;
+    user-select: none;
+  }
+  .openerTitle {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 0;
+    color: #f1efea;
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(64px, 9vw, 144px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 45%);
+    transform-origin: center center;
+    will-change: opacity, transform, color;
+  }
+  .openerHint {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 1.5rem;
+    left: 0;
+    margin: 0;
+    color: rgb(242 240 234 / 58%);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-align: center;
+    will-change: opacity, transform;
   }
 }
 

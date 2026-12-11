@@ -189,16 +189,16 @@ export function aboutMotion(root: HTMLElement) {
     };
     timeline.eventCallback('onComplete', release);
 
+    let hasPlayed = false;
     const trigger = ScrollTrigger.create({
       trigger: section,
       start,
+      once: true,
       onEnter: () => {
+        if (hasPlayed) return;
+        hasPlayed = true;
         hold();
         timeline.play(0);
-      },
-      onLeaveBack: () => {
-        release();
-        timeline.reverse();
       },
     });
 
@@ -217,22 +217,22 @@ export function aboutMotion(root: HTMLElement) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
           const sequence = sequences.get(entry.target);
           if (!sequence) return;
+          observer.unobserve(entry.target);
           pending.get(entry.target)?.kill();
           pending.delete(entry.target);
-          if (entry.isIntersecting) {
-            const delay = sequence.delay;
-            if (delay === 0) sequence.timeline.play();
-            else
-              pending.set(
-                entry.target,
-                gsap.delayedCall(delay, () => {
-                  pending.delete(entry.target);
-                  sequence.timeline.play();
-                })
-              );
-          } else sequence.timeline.reverse();
+          const delay = sequence.delay;
+          if (delay === 0) sequence.timeline.play();
+          else
+            pending.set(
+              entry.target,
+              gsap.delayedCall(delay, () => {
+                pending.delete(entry.target);
+                sequence.timeline.play();
+              })
+            );
         });
       },
       { rootMargin: '0px 0px -12% 0px' }

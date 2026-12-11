@@ -7,6 +7,8 @@ import { getProject, projects } from '@/data/projects';
 import CaseHero from '@/components/CaseHero';
 import Lightfall from '@/components/Lightfall';
 import PremIndustriesCase from '@/components/PremIndustriesCase';
+import HapitoPackagingCase from '@/components/HapitoPackagingCase';
+import NipsCase from '@/components/NipsCase';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,6 +29,14 @@ export default async function ProjectPage({ params }: Props) {
 
   if (project.slug === 'prem-industries') {
     return <PremIndustriesCase />;
+  }
+
+  if (project.slug === 'hapito-packaging') {
+    return <HapitoPackagingCase />;
+  }
+
+  if (project.slug === 'nips') {
+    return <NipsCase />;
   }
 
   const imageEntries = [

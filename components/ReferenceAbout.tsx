@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Lanyard from './Lanyard';
 import styles from './ReferenceAbout.module.css';
 
 export default function ReferenceAbout() {
@@ -21,7 +22,7 @@ export default function ReferenceAbout() {
         </h2>
         <div className={styles.portrait} data-about="portrait">
           <Image
-            src="/KutteKiPhoto/2.png"
+            src="/KutteKiPhoto/3.3.png"
             alt="Dishant Mishra, brand and creative designer"
             fill
             sizes="(max-width: 1080px) 90vw, 57vw"
@@ -62,6 +63,33 @@ export default function ReferenceAbout() {
             <li data-about="list-item">Social Media Campaigns &amp; Lead Generation</li>
             <li data-about="list-item">Creative Direction &amp; B2B Marketing</li>
           </ul>
+        </div>
+        <div className={styles.lanyardOverlay}>
+          <Lanyard
+            frontImage="/card-front.png"
+            backImage="/card-back.png"
+            strapImage="/band.png"
+            imageFit="cover"
+            cardColor="#a90d0d"
+            orientation="portrait"
+            finish="matte"
+            cornerRadius={0.2}
+            size={0.38}
+            anchor={0.89}
+            strapLength={0.38}
+            strapColor="#111111"
+            strapWidth={0.6}
+            metal="gold"
+            gravity={1}
+            damping={0.5}
+            elasticity={0.65}
+            breeze={0.5}
+            interactive
+            intro
+            cardSignature
+            cardSignatureColor="#f5efe2"
+            cardSignatureLabel="DISHANT MISHRA"
+          />
         </div>
       </div>
     </section>

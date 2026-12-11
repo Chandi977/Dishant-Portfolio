@@ -235,6 +235,11 @@
   margin-bottom: 0.4vw;
   background: #c9c5bc;
 }
+.lanyardOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
 
 @media (max-width: 1080px) {
   .section {
@@ -344,5 +349,12 @@
   .footer i {
     width: 45px;
     margin-bottom: 4px;
+  }
+  .lanyardOverlay {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 105vw;
   }
 }

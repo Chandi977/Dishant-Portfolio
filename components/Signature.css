@@ -1,0 +1,36 @@
+.signature-pad {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+
+.signature-pad--interactive {
+  cursor: pointer;
+}
+
+.signature-pad--interactive:focus-visible {
+  outline: 2px solid #a1261e;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.signature-svg {
+  width: clamp(130px, 12vw, 184px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 rgba(24, 23, 21, 0.08));
+}
+
+.signature-stroke {
+  opacity: 0;
+}
+
+.signature-caption {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: #6b6760;
+  text-transform: uppercase;
+}

@@ -1,0 +1,325 @@
+/* Packaging Design & Brand Development — 4-page tabbed showcase matching Figma & PremIndustriesCase */
+.hapito-case {
+  min-height: 100vh;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: #f0eeea;
+  color: #111111;
+  font-family: var(--font-poppins), Poppins, sans-serif;
+}
+
+.hapito-canvas {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  background: #452a23;
+  transition: background-color 0.35s ease;
+}
+
+.hapito-canvas--assam {
+  background: #452a23;
+}
+
+.hapito-canvas--sadhna {
+  background: #3d3e92;
+}
+
+.hapito-canvas--wishtrees {
+  background: #5d7c59;
+}
+
+.hapito-canvas--hapito {
+  background: #930001;
+}
+
+.hapito-header {
+  width: 100%;
+  max-width: none;
+  padding: clamp(20px, 2.2vw, 36px) clamp(20px, 4.5vw, 88px) clamp(32px, 3.2vw, 56px);
+  background: #f0eeea;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(14px, 1.4vw, 24px);
+}
+
+.hapito-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #d6d3cf;
+}
+
+.hapito-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #2b2b2b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hapito-topbar-link:hover {
+  color: #930001;
+}
+
+.hapito-topbar-link:focus-visible {
+  outline: 2px solid #930001;
+  outline-offset: 4px;
+}
+
+.hapito-header-company {
+  width: 100%;
+  color: #000000;
+  font-size: clamp(32px, 4.4vw, 76px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hapito-header-services {
+  width: 100%;
+  color: #000000;
+  font-size: clamp(14px, 1.35vw, 22px);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.hapito-header-summary {
+  width: 100%;
+  max-width: 1280px;
+  color: #161616;
+  font-size: clamp(14px, 1.2vw, 20px);
+  line-height: 1.48;
+  font-weight: 400;
+}
+
+.hapito-header-summary p {
+  margin: 0;
+}
+
+.hapito-tabs {
+  position: relative;
+  height: 78px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #1c1b1d;
+  border-top: 2px solid #b96e70;
+  z-index: 2;
+}
+
+.hapito-tab-pill {
+  position: absolute;
+  top: 12px;
+  width: calc(25% - 14px);
+  height: 54px;
+  border-radius: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: #452a23;
+  backdrop-filter: blur(7px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition:
+    left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+  pointer-events: none;
+}
+
+.hapito-tabs button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-poppins), Poppins, sans-serif;
+  font-size: clamp(12px, 1.15vw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.hapito-tabs button:focus-visible {
+  outline: 2px solid #ffb36b;
+  outline-offset: -5px;
+}
+
+.hapito-panel {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #ffffff;
+  padding: clamp(52px, 5vw, 88px) clamp(16px, 3.5vw, 56px) clamp(64px, 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hapito-panel--assam {
+  background: #452a23;
+}
+
+.hapito-panel--sadhna {
+  background: #3d3e92;
+}
+
+.hapito-panel--wishtrees {
+  padding: 0;
+  background: #000000;
+}
+
+.hapito-panel--hapito {
+  background: #930001;
+}
+
+.hapito-band {
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(48px, 4.5vw, 80px) clamp(16px, 3.5vw, 56px) clamp(64px, 5.5vw, 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hapito-band--wishtrees {
+  background-image:
+    linear-gradient(90deg, rgba(40, 13, 13, 0.2) 0%, rgba(40, 13, 13, 0.2) 100%),
+    linear-gradient(90deg, rgb(111, 154, 107) 0%, rgb(111, 154, 107) 100%);
+}
+
+.hapito-band--copper {
+  background: #000000;
+}
+
+.hapito-panel-intro {
+  width: min(100%, 1120px);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hapito-panel h1 {
+  margin: 0;
+  color: #f1efea;
+  font-size: clamp(24px, 2.7vw, 42px);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.hapito-panel h2 {
+  margin: 0;
+  color: #f1efea;
+  font-size: clamp(18px, 2.1vw, 32px);
+  line-height: 1.25;
+  font-weight: 600;
+  opacity: 0.94;
+}
+
+.hapito-description {
+  margin: 14px 0 0;
+  max-width: 1040px;
+  font-size: clamp(14px, 1.35vw, 21px);
+  line-height: 1.5;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.hapito-art-stack {
+  width: min(100%, 1120px);
+  margin: clamp(32px, 3.5vw, 52px) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 3vw, 44px);
+}
+
+.hapito-band--wishtrees .hapito-art-stack {
+  margin-top: 0;
+}
+
+.hapito-art-card {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+  background: #111111;
+}
+
+.hapito-art-card--light {
+  background: #ffffff;
+}
+
+.hapito-art-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .hapito-header {
+    padding: 16px 16px 26px;
+    gap: 12px;
+  }
+
+  .hapito-header-company {
+    font-size: clamp(26px, 7.2vw, 44px);
+    line-height: 1.08;
+  }
+
+  .hapito-header-services {
+    font-size: clamp(13px, 3.3vw, 17px);
+  }
+
+  .hapito-header-summary {
+    font-size: clamp(13px, 3vw, 16px);
+  }
+
+  .hapito-tabs {
+    height: 68px;
+  }
+
+  .hapito-tab-pill {
+    top: 10px;
+    height: 48px;
+  }
+
+  .hapito-tabs button {
+    padding: 0 4px;
+    font-size: clamp(9.5px, 2.3vw, 13px);
+    line-height: 1.15;
+  }
+
+  .hapito-panel,
+  .hapito-band {
+    padding: 36px 14px 56px;
+  }
+
+  .hapito-panel--wishtrees {
+    padding: 0;
+  }
+
+  .hapito-art-card {
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hapito-canvas,
+  .hapito-tab-pill,
+  .hapito-topbar-link {
+    transition: none;
+  }
+}

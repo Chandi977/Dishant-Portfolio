@@ -10,7 +10,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import RibbonPortfolioSection from '@/components/RibbonPortfolioSection';
 import SelectedWorkShowcase from '@/components/SelectedWorkShowcase';
 import ReferenceAbout from '@/components/ReferenceAbout';
-import ReferenceExperience from '@/components/ReferenceExperience';
 import ExperienceEducation from '@/components/ExperienceEducation';
 import ContactFooter from '@/components/ContactFooter';
 import WorkedWith from '@/components/WorkedWith';
@@ -47,37 +46,43 @@ export default function PortfolioClient() {
   useEffect(() => {
     if (reduceMotion || !root.current) return;
     gsap.registerPlugin(ScrollTrigger);
+    let onPreloaderDone: (() => void) | null = null;
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.letter-mask',
-        { clipPath: 'inset(0 0 100% 0)' },
-        {
-          clipPath: 'inset(0 0 0% 0)',
-          duration: 1.05,
-          stagger: 0.08,
-          ease: 'power4.out',
-          delay: 0.15,
-        }
-      );
-      gsap.fromTo(
-        '.reveal-line',
-        { yPercent: 112 },
-        {
-          yPercent: 0,
-          duration: 1.05,
-          stagger: 0.08,
-          ease: 'power4.out',
-          delay: 0.15,
-        }
-      );
-
-      const heroEntrance = gsap.timeline({ delay: 0.1 });
+      const heroEntrance = gsap.timeline({ paused: true });
       heroEntrance
+        .fromTo(
+          '.letter-mask',
+          { clipPath: 'inset(0 0 100% 0)' },
+          {
+            clipPath: 'inset(0 0 0% 0)',
+            duration: 1.05,
+            stagger: 0.08,
+            ease: 'power4.out',
+          },
+          0.05
+        )
+        .fromTo(
+          '.reveal-line',
+          { yPercent: 112 },
+          {
+            yPercent: 0,
+            duration: 1.05,
+            stagger: 0.08,
+            ease: 'power4.out',
+          },
+          0.05
+        )
         .fromTo(
           '.hero-topline',
           { y: -14, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
           0
+        )
+        .fromTo(
+          '.hero-portrait',
+          { clipPath: 'inset(100% 0 0 0)', opacity: 0 },
+          { clipPath: 'inset(0% 0 0 0)', opacity: 1, duration: 1.05, ease: 'power3.out' },
+          0.2
         )
         .fromTo(
           '.perspective-grid',
@@ -115,6 +120,13 @@ export default function PortfolioClient() {
           { opacity: 1, duration: 0.7, stagger: 0.15, ease: 'power2.out' },
           0.75
         );
+
+      if ((window as Window & { __dmPreloaderDone?: boolean }).__dmPreloaderDone) {
+        heroEntrance.play(0);
+      } else {
+        onPreloaderDone = () => heroEntrance.play(0);
+        window.addEventListener('dm:preloader-done', onPreloaderDone, { once: true });
+      }
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         gsap.from(el, {
           y: 76,
@@ -424,6 +436,9 @@ export default function PortfolioClient() {
     const about = aboutMotion(root.current);
     ScrollTrigger.refresh();
     return () => {
+      if (onPreloaderDone) {
+        window.removeEventListener('dm:preloader-done', onPreloaderDone);
+      }
       about?.revert();
       reveals.revert();
       ctx.revert();
@@ -508,17 +523,7 @@ export default function PortfolioClient() {
             <i />
             <i />
           </div>
-          <motion.div
-            ref={portrait}
-            className="hero-portrait"
-            initial={{ clipPath: 'inset(100% 0 0 0)', opacity: 0 }}
-            animate={{ clipPath: 'inset(0% 0 0 0)', opacity: 1 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: 1.1, delay: 0.35, ease: [0.77, 0, 0.18, 1] }
-            }
-          >
+          <div ref={portrait} className="hero-portrait">
             <Image
               src="/KutteKiPhoto/heroimage.png"
               alt="Editorial portrait representing Dishant Mishra's brand and creative design practice"
@@ -528,7 +533,7 @@ export default function PortfolioClient() {
               unoptimized
               sizes="(max-width: 768px) 85vw, 44vw"
             />
-          </motion.div>
+          </div>
           <motion.div
             className="paper-card card-one"
             animate={reduceMotion ? {} : { y: [0, -10, 0], rotate: [-7, -5, -7] }}
@@ -608,8 +613,6 @@ export default function PortfolioClient() {
         <SelectedWorkShowcase />
 
         <ExperienceEducation />
-
-        <ReferenceExperience />
 
         <RibbonPortfolioSection />
 

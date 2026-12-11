@@ -126,36 +126,6 @@ export function sectionMotion() {
       portraitParallax("[data-fx='about-portrait']", 12, 1.22);
     }
 
-    /* ---------- REFERENCE EXPERIENCE (editorial) ---------- */
-    const rx = document.querySelector("[data-section='ref-experience']") as HTMLElement | null;
-    if (rx) {
-      reveal("[data-fx='rx-kicker']", { x: -26, y: 0, start: 'top 84%' });
-      reveal("[data-fx='rx-script']", { x: -34, y: 30, rotateX: 20, scale: 0.9, start: 'top 80%' });
-      clipSlide("[data-fx='rx-display']", { yPercent: 70 }, 'top 78%');
-      reveal("[data-fx='rx-intro']", { y: 30, start: 'top 74%' });
-      reveal("[data-fx='rx-list'] li", { y: 22, stagger: 0.07, start: 'top 68%' });
-      clipSlide("[data-fx='rx-footer']", { yPercent: 60, stagger: 0 }, 'top 60%');
-      portraitParallax("[data-fx='rx-portrait']", 10, 1.26);
-      gsap.to("[data-fx='rx-number']", {
-        xPercent: -22,
-        rotate: -8,
-        ease: 'none',
-        scrollTrigger: { trigger: rx, start: 'top bottom', end: 'bottom top', scrub: 1.3 },
-      });
-      drift("[data-fx='rx-margins']", -0.14);
-      const sig = gsap.utils.toArray<HTMLElement>("[data-fx='rx-signature']");
-      sig.forEach((el) => {
-        gsap.from(el.children, {
-          y: 24,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.08,
-          ease: EASE,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        });
-      });
-    }
-
     /* ---------- EXPERIENCE / EDUCATION ---------- */
     const edu = document.querySelector("[data-section='education']") as HTMLElement | null;
     if (edu) {

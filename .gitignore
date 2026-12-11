@@ -82,3 +82,6 @@ Thumbs.db
 # Local Keys & Temp Tool Files
 *.pem
 /opencode.json
+.taste-skill/
+.codex/
+shots/
